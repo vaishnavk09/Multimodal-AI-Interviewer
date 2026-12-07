@@ -35,6 +35,18 @@ function relayToClient(clientWs, obj) {
   }
 }
 
+// Collapse consecutive duplicate words ("okay okay okay" → "okay", "no no no"
+// → "no"). Real-time STT engines emit these runs when the mic picks up silence,
+// breathing, or background noise, and they otherwise pollute the transcript.
+function collapseRepeats(text) {
+  if (!text) return "";
+  return text
+    .split(/\s+/)
+    .filter((w, i, a) => i === 0 || w.toLowerCase() !== a[i - 1].toLowerCase())
+    .join(" ")
+    .trim();
+}
+
 // ── Deepgram streaming (primary) ─────────────────────────────────────────────
 function createDeepgramProxy(sessionId, clientWs) {
   const params = new URLSearchParams({
@@ -43,12 +55,18 @@ function createDeepgramProxy(sessionId, clientWs) {
     smart_format: "true",
     punctuate: "true",
     interim_results: "true",
+    // Commit a final segment after ~300 ms of silence and emit an UtteranceEnd
+    // after ~1 s, so finals land on natural pauses instead of only at stream end.
+    endpointing: "300",
+    utterance_end_ms: "1000",
+    vad_events: "true",
   });
   const url = `wss://api.deepgram.com/v1/listen?${params.toString()}`;
 
   let dgWs = null;
   let isClosed = false;
   let keepAlive = null;
+  let lastFinal = "";
   const pending = [];
 
   dgWs = new WebSocket(url, { headers: { Authorization: `Token ${DEEPGRAM_API_KEY}` } });
@@ -78,23 +96,44 @@ function createDeepgramProxy(sessionId, clientWs) {
     } catch {
       return;
     }
-    const text = data?.channel?.alternatives?.[0]?.transcript;
-    if (!text) return; // empty interim / metadata frames
-    relayToClient(
-      clientWs,
-      data.is_final ? { isFinal: true, final: text } : { isFinal: false, partial: text }
-    );
+    const alt = data?.channel?.alternatives?.[0];
+    const rawText = alt?.transcript?.trim();
+    if (!rawText) return; // empty interim / metadata frames
+
+    const confidence = typeof alt.confidence === "number" ? alt.confidence : 1;
+    const text = collapseRepeats(rawText);
+    if (!text) return;
+
+    if (data.is_final) {
+      // Drop near-zero-confidence noise and exact-duplicate committed segments —
+      // these are the "okay okay" / "no no" hallucinations on silence.
+      if (confidence < 0.3) return;
+      if (text.toLowerCase() === lastFinal.toLowerCase()) return;
+      lastFinal = text;
+      relayToClient(clientWs, { isFinal: true, final: text });
+    } else {
+      relayToClient(clientWs, { isFinal: false, partial: text });
+    }
   });
 
   dgWs.on("error", (err) => {
     console.warn("[transcriptionProxy:deepgram] ws error:", err.message);
-    relayToClient(clientWs, { error: "transcription_unavailable" });
+    relayToClient(clientWs, { error: "transcription_unavailable", detail: err.message });
   });
 
-  dgWs.on("close", () => {
+  dgWs.on("close", (code, reason) => {
     if (keepAlive) {
       clearInterval(keepAlive);
       keepAlive = null;
+    }
+    // Deepgram rejects a bad key with a 4x0x close before any transcript. Surface
+    // it so the UI can fall back instead of silently showing nothing.
+    if (!isClosed && code && code !== 1000) {
+      console.warn(`[transcriptionProxy:deepgram] closed code=${code} reason=${reason}`);
+      relayToClient(clientWs, {
+        error: "transcription_unavailable",
+        detail: `deepgram_closed_${code}`,
+      });
     }
   });
 
@@ -138,6 +177,7 @@ function createWhisperProxy(sessionId, clientWs) {
 
   let aiWs = null;
   let isClosed = false;
+  let lastFinal = "";
   const pending = [];
 
   aiWs = new WebSocket(wsUrl, { headers: { "X-Session-Id": sessionId || "unknown" } });
@@ -153,13 +193,23 @@ function createWhisperProxy(sessionId, clientWs) {
   });
 
   aiWs.on("message", (data) => {
-    // AI service already sends one JSON frame per message — relay verbatim.
-    if (clientWs.readyState === 1) {
-      try {
-        clientWs.send(data.toString());
-      } catch (err) {
-        console.warn("[transcriptionProxy:whisper] clientWs send error:", err.message);
-      }
+    // Clean the frame the same way as the Deepgram path: collapse repeated
+    // words and drop duplicate committed segments.
+    let frame;
+    try {
+      frame = JSON.parse(data.toString());
+    } catch {
+      return;
+    }
+    if (frame.isFinal) {
+      const text = collapseRepeats(frame.final);
+      if (!text || text.toLowerCase() === lastFinal.toLowerCase()) return;
+      lastFinal = text;
+      relayToClient(clientWs, { isFinal: true, final: text });
+    } else if (frame.partial != null) {
+      relayToClient(clientWs, { isFinal: false, partial: collapseRepeats(frame.partial) });
+    } else {
+      relayToClient(clientWs, frame);
     }
   });
 

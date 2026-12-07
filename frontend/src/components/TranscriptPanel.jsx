@@ -1,4 +1,5 @@
-import React, { useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
+import { IconKeyboard, IconMic, IconAlert, IconPencil } from "./icons.jsx";
 
 export default function TranscriptPanel({
   transcript = "",
@@ -23,52 +24,50 @@ export default function TranscriptPanel({
   const charCount = fullText.length;
 
   return (
-    <div className="bg-white border border-slate-100 rounded-2xl shadow-sm p-6 space-y-4">
+    <div className="surface-quiet p-6 space-y-4">
       {/* Header bar */}
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-slate-700 flex items-center gap-2">
-          Your Answer
+      <div className="flex items-center justify-between gap-3">
+        <label className="text-[0.82rem] font-semibold text-ink-soft flex items-center gap-2">
+          Your answer
           {wsConnected && isRecording && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Real-Time
+            <span className="chip bg-teal-soft text-teal-ink">
+              <span className="w-1.5 h-1.5 rounded-full bg-teal animate-pulse" />
+              Live
             </span>
           )}
           {isFallback && (
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
-              ⌨️ Typing Mode
+            <span className="chip bg-saffron-soft text-saffron-ink">
+              <IconKeyboard size={13} /> Typing mode
             </span>
           )}
         </label>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500 flex items-center gap-1.5 font-normal">
-            {isRecording ? (
-              wsConnected ? (
-                partialWord ? (
-                  <span className="text-emerald-600 font-medium flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
-                    Transcribing…
-                  </span>
-                ) : (
-                  <span>🎙️ Listening for speech…</span>
-                )
-              ) : isFallback ? (
-                <span>⌨️ Keyboard input active</span>
+        <span className="text-xs text-muted flex items-center gap-1.5">
+          {isRecording ? (
+            wsConnected ? (
+              partialWord ? (
+                <span className="text-teal-ink font-medium flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-teal animate-ping" />
+                  Transcribing…
+                </span>
               ) : (
-                <span className="text-amber-600">Connecting transcription…</span>
+                <span className="flex items-center gap-1.5"><IconMic size={14} /> Listening…</span>
               )
+            ) : isFallback ? (
+              <span className="flex items-center gap-1.5"><IconKeyboard size={14} /> Keyboard active</span>
             ) : (
-              <span>Paused</span>
-            )}
-          </span>
-        </div>
+              <span className="text-saffron-ink">Connecting…</span>
+            )
+          ) : (
+            <span>Paused</span>
+          )}
+        </span>
       </div>
 
       {/* Error / fallback banner */}
       {errorMessage && (
-        <div className="text-xs px-3.5 py-2.5 rounded-xl border text-amber-800 bg-amber-50 border-amber-200 flex items-center gap-2">
-          <span>⚠️</span>
+        <div className="status status-warn text-xs px-3.5 py-2.5 flex items-center gap-2">
+          <IconAlert size={15} />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -78,29 +77,27 @@ export default function TranscriptPanel({
         {isRecording && !isFallback ? (
           <div
             ref={scrollContainerRef}
-            className="w-full border border-slate-200 rounded-xl p-4 text-sm h-36 overflow-y-auto bg-slate-50/50 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100 transition-all font-sans leading-relaxed"
+            className="w-full border border-line rounded-control p-4 text-[0.95rem] h-36 overflow-y-auto bg-field leading-relaxed"
           >
-            {transcript ? (
-              <span className="text-slate-800 whitespace-pre-wrap">{transcript}</span>
-            ) : null}
+            {transcript ? <span className="text-ink whitespace-pre-wrap">{transcript}</span> : null}
 
             {partialWord ? (
-              <span className="text-slate-400 italic font-medium ml-1 inline-flex items-center">
+              <span className="text-muted italic font-medium ml-1 inline-flex items-center">
                 {partialWord}
-                <span className="inline-block w-1.5 h-4 ml-0.5 bg-indigo-500 animate-pulse align-middle" />
+                <span className="inline-block w-[2px] h-4 ml-0.5 bg-coral animate-pulse align-middle" />
               </span>
             ) : null}
 
             {!transcript && !partialWord && (
-              <span className="text-slate-400 italic">
-                Start speaking — your words will stream here in real time. You can edit below anytime.
+              <span className="text-muted italic">
+                Start speaking — your words stream here in real time. You can edit below anytime.
               </span>
             )}
           </div>
         ) : (
           <textarea
-            className="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm h-36 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none bg-white font-sans leading-relaxed text-slate-800"
-            placeholder="Type your answer here..."
+            className="field text-[0.95rem] h-36 resize-none leading-relaxed"
+            placeholder="Type your answer here…"
             value={transcript}
             onChange={(e) => onTranscriptChange?.(e.target.value)}
           />
@@ -109,14 +106,14 @@ export default function TranscriptPanel({
 
       {/* Editable fallback / manual correction expansion when recording is live */}
       {isRecording && !isFallback && (
-        <details className="text-xs text-slate-500 group">
-          <summary className="cursor-pointer font-medium text-indigo-600 hover:text-indigo-700 transition flex items-center gap-1 select-none">
-            <span>✏️ Edit or type answer manually</span>
+        <details className="text-xs text-muted group">
+          <summary className="cursor-pointer font-medium link-coral flex items-center gap-1.5 select-none list-none">
+            <IconPencil size={14} /> Edit or type manually
           </summary>
-          <div className="mt-2 pt-2 border-t border-slate-100">
+          <div className="mt-3 pt-3 border-t border-line">
             <textarea
-              className="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs h-24 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none bg-white font-sans text-slate-800"
-              placeholder="Edit your transcribed answer or add more notes..."
+              className="field text-xs h-24 resize-none"
+              placeholder="Edit your transcribed answer or add more notes…"
               value={transcript}
               onChange={(e) => onTranscriptChange?.(e.target.value)}
             />
@@ -125,7 +122,7 @@ export default function TranscriptPanel({
       )}
 
       {/* Metrics footer */}
-      <div className="flex justify-between items-center text-xs text-slate-400 pt-1">
+      <div className="flex justify-between items-center text-xs text-muted pt-1">
         <span>{wordCount} words</span>
         <span>{charCount} characters</span>
       </div>

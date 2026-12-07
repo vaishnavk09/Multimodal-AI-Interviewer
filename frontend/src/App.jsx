@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useNavigate, useLocation } from "react-router-dom";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Interview from "./pages/Interview.jsx";
 import History from "./pages/History.jsx";
+import { IconLogomark, IconLogout } from "./components/icons.jsx";
 
 function isAuthed() {
   return Boolean(localStorage.getItem("token"));
@@ -17,6 +18,7 @@ function Protected({ children }) {
 function NavBar() {
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const stored = localStorage.getItem("user");
@@ -31,37 +33,45 @@ function NavBar() {
     navigate("/login");
   }
 
+  const isActive = (to) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+
   return (
-    <nav className="site-nav flex items-center justify-between px-6 py-4 sticky top-0 z-30">
-      <Link to="/" className="flex items-center gap-2 text-slate-900 text-base">
-        <span className="brand-mark text-xs font-black" aria-hidden="true">AI</span>
-        <span className="brand-name font-bold">InterviewCoach</span>
-      </Link>
-      <div className="nav-links flex items-center gap-5 text-sm">
-        {isAuthed() ? (
-          <>
-            <Link to="/" className="nav-link">New Practice</Link>
-            <Link to="/history" className="nav-link">History</Link>
-            {user?.name && (
-              <span className="user-chip text-slate-500 text-xs border border-slate-200 px-2.5 py-1 rounded-full bg-white">
-                {user.name}
-              </span>
-            )}
-            <button
-              onClick={logout}
-              className="nav-cta text-xs px-3.5 py-1.5 rounded-lg font-semibold"
-            >
-              Log out
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to="/login" className="nav-link">Login</Link>
-            <Link to="/signup" className="nav-cta text-xs px-3.5 py-1.5 rounded-lg font-semibold">
-              Sign up
-            </Link>
-          </>
-        )}
+    <nav className="site-nav sticky top-0 z-30">
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-5 sm:px-8 h-[68px]">
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="brand-mark"><IconLogomark size={30} /></span>
+          <span className="brand-name text-[1.18rem]">InterviewCoach</span>
+        </Link>
+
+        <div className="flex items-center gap-6 sm:gap-7 text-[0.9rem]">
+          {isAuthed() ? (
+            <>
+              <Link to="/" className={`nav-link ${isActive("/") ? "is-active" : ""}`}>
+                New practice
+              </Link>
+              <Link to="/history" className={`nav-link ${isActive("/history") ? "is-active" : ""}`}>
+                History
+              </Link>
+              {user?.name && (
+                <span className="user-chip hidden sm:inline-flex items-center text-xs text-muted border border-line bg-paper px-2.5 py-1 rounded-full">
+                  {user.name}
+                </span>
+              )}
+              <button onClick={logout} className="btn btn-ghost text-sm px-3.5 py-2">
+                <IconLogout size={16} /> Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className={`nav-link ${isActive("/login") ? "is-active" : ""}`}>
+                Log in
+              </Link>
+              <Link to="/signup" className="btn btn-primary text-sm px-4 py-2">
+                Create account
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </nav>
   );

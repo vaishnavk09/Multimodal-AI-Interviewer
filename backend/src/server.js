@@ -1,16 +1,21 @@
+// Load environment variables BEFORE any other module is imported. In ES
+// modules every `import` below is evaluated before this file's body runs, and
+// some modules (e.g. transcriptionProxy.js) read process.env at module top
+// level. Importing "dotenv/config" as the very first statement runs
+// dotenv.config() as a side effect during this import, so the .env values are
+// already populated by the time those modules evaluate.
+import "dotenv/config";
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import dotenv from "dotenv";
 import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/auth.routes.js";
 import interviewRoutes from "./routes/interview.routes.js";
 
 import http from "http";
 import { attachWS } from "./ws.js";
-
-dotenv.config();
 
 // ── Fail fast on insecure configuration ──────────────────────────────────────
 const isProd = process.env.NODE_ENV === "production";

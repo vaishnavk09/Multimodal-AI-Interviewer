@@ -5,7 +5,8 @@ colors:
   ink: "#182329"
   ink-soft: "#31434a"
   muted: "#65767a"
-  line: "#d8e2df"
+  line: "#dbe4e1"
+  line-strong: "#c4d2ce"
   paper: "#ffffff"
   wash: "#eef3f2"
   accent: "#e5664d"
@@ -15,25 +16,27 @@ colors:
   saffron: "#d79d2c"
   saffron-soft: "#fff0c9"
   coral-soft: "#ffe4dc"
-  field: "#f8fbfa"
+  field: "#f6faf9"
   blue-soft: "#e2eff4"
   blue-ink: "#236077"
-  teal-ink: "#11645e"
+  teal-ink: "#0f5f58"
   saffron-ink: "#86601c"
-  focus-ring: "rgba(229, 102, 77, .32)"
+  danger: "#c2412f"
+  danger-soft: "#fbe4df"
+  focus-ring: "rgba(229, 102, 77, .34)"
 typography:
   display:
-    fontFamily: "IBM Plex Sans, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-.04em"
+    fontFamily: "Fraunces, Georgia, serif"
+    fontSize: "clamp(2.4rem, 4.6vw, 4rem)"
+    fontWeight: 560
+    lineHeight: 1.02
+    letterSpacing: "-.035em"
   title:
-    fontFamily: "IBM Plex Sans, sans-serif"
+    fontFamily: "Fraunces, Georgia, serif"
     fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-.04em"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-.02em"
   body:
     fontFamily: "DM Sans, Segoe UI, sans-serif"
     fontSize: "1rem"
@@ -42,14 +45,14 @@ typography:
     letterSpacing: "normal"
   label:
     fontFamily: "DM Sans, Segoe UI, sans-serif"
-    fontSize: ".75rem"
-    fontWeight: 700
+    fontSize: ".78rem"
+    fontWeight: 600
     lineHeight: 1.35
-    letterSpacing: ".12em"
+    letterSpacing: ".005em"
 rounded:
-  sm: "8px"
-  md: "12px"
-  lg: "18px"
+  field: "10px"
+  control: "11px"
+  card: "16px"
   pill: "9999px"
 spacing:
   xs: "4px"
@@ -98,17 +101,18 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Practice Desk"**
+**Creative North Star: "The Editorial Interview Desk"**
 
-InterviewCoach is a focused assessment practice desk: a calm working surface where preparation, live answering, and feedback remain part of one repeatable session. The pale blue-grey canvas keeps the app quiet, while ink navy structure gives the work hierarchy and coral marks the next deliberate action.
+InterviewCoach is a serious practice *instrument* with an editorial voice. A high-contrast Fraunces serif headline does real typographic work over a precise ink-navy/coral operate system: the pale blue-grey canvas keeps the app quiet, ink navy gives the work hierarchy, and a single coral accent marks the next deliberate action. The auth surface opens on an asymmetric editorial split — a left narrative panel stating plainly what the product does, a right form carrying the one primary action.
 
-The interface is operational and candid rather than gamified. Crisp white surfaces frame real tasks, analytics, and device status; teal verifies healthy progress, and saffron calls out attention or coaching context. Generous page padding and compact labels make the dense workflow scannable across dashboard, interview, history, and auth routes.
+The interface is operational and candid rather than gamified, and it refuses the category defaults it used to ship: centered template cards, ALL-CAPS eyebrow labels above headings, decorative stat banners, and emoji standing in for icons. Crisp white surfaces frame real tasks, analytics, and device status; teal verifies healthy progress, and saffron calls out attention or coaching context. A single drawn, one-stroke SVG icon set carries every pictogram.
 
 **Key Characteristics:**
 - Pale blue-grey working canvas with ink navy structure.
 - Coral action path, teal verification, and saffron attention states.
-- IBM Plex Sans headings paired with DM Sans body copy.
-- Lightly elevated white surfaces that frame real work.
+- Fraunces editorial-serif display paired with DM Sans working copy.
+- One drawn one-stroke icon language; no emoji, no eyebrow labels.
+- Left-aligned editorial hierarchy; lightly elevated white surfaces that frame real work.
 
 ## Colors
 
@@ -140,20 +144,21 @@ The palette is restrained and functional: one warm action color against cool str
 
 ## Typography
 
-**Display Font:** IBM Plex Sans (with sans-serif)
-**Body Font:** DM Sans (with Segoe UI, sans-serif fallback)
-**Label/Mono Font:** DM Sans for compact labels; no separate mono face is established.
+**Display Font:** Fraunces (variable, optical sizing on; Georgia, serif fallback)
+**Body Font:** DM Sans (with Segoe UI, system-ui, sans-serif fallback)
+**Label Font:** DM Sans for compact labels; no separate mono face is established.
 
-**Character:** IBM Plex Sans gives headings a firm, technical edge while DM Sans keeps form instructions, analytics metadata, and answer text approachable and readable.
+**Character:** Fraunces gives headings a warm, high-contrast editorial authority — its italic carries the one expressive moment (a coral-deep emphasis). DM Sans keeps form instructions, analytics metadata, questions, and answer text calm and readable. Numerals that matter (scores) are set in Fraunces for a confident, specimen-like read.
 
 ### Hierarchy
-- **Display** (700, 2rem, 1.2, -.04em): Welcome and major page titles.
-- **Title** (700, 1.5rem, 1.25, -.04em): Auth headings and compact section titles.
+- **Display** (560, clamp(2.4–4rem), 1.02, -.035em): Hero and page headlines (`.headline`), balanced, with optional italic emphasis.
+- **Title** (600, ~1.5rem, 1.2, -.02em): Section and session titles, big score numerals.
 - **Body** (400, 1rem, 1.5): Form copy, guidance, questions, and answer content.
-- **Label** (700, .75rem, 1.35, .12em): Compact status and auth kicker labels, with uppercase treatment where used.
+- **Label** (600, .78rem, 1.35, ~normal tracking): Compact field and status labels — sentence case, never ALL-CAPS eyebrows.
 
 ### Named Rules
-**The Working Hierarchy Rule.** Use IBM Plex Sans to announce the task, then let DM Sans carry the explanation and input work.
+**The Working Hierarchy Rule.** Use Fraunces to announce the task, then let DM Sans carry the explanation and input work.
+**No Eyebrow Rule.** A heading carries its own weight; never place a small label above it. Labels sit inside or beside the content they name, in sentence case.
 
 ## Layout
 
@@ -178,7 +183,7 @@ InterviewCoach uses a lightly lifted hybrid: white surfaces sit above the blue-g
 
 ## Shapes
 
-The form language is crisp but gently softened: 18px for major cards, 12px for controls and statuses, 11px for form fields, and pill silhouettes for compact user and score metadata. Borders are cool and quiet at rest, with coral focus rings and border shifts making the active field unmistakable.
+The form language is crisp and measured, not rounded-on-everything: 16px for major surfaces, 11px for controls and statuses, 10px for form fields, and pill silhouettes reserved for genuine chips (user, skills, status, score tags). Borders are cool and quiet at rest, with coral focus rings and border shifts making the active field unmistakable. Pictograms come from one self-drawn SVG icon set (`src/components/icons.jsx`): a single 1.6px stroke, round caps and joins, 24px grid, `currentColor`.
 
 ## Components
 
@@ -236,4 +241,5 @@ The shared page surface uses a brief upward arrival to preserve continuity betwe
 - **Don't** flatten every workflow element into a decorative card.
 - **Don't** use accent colors as ornamental gradients or large competing backgrounds.
 - **Don't** hide device limitations or make camera access a prerequisite for typed answers.
-- **Don't** replace IBM Plex Sans headings and DM Sans working copy with a system-only type pairing.
+- **Don't** replace Fraunces headings and DM Sans working copy with a system-only type pairing.
+- **Don't** center-align whole sections, add ALL-CAPS eyebrow labels above headings, or substitute emoji for the drawn icon set.
